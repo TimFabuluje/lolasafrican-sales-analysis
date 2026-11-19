@@ -1,39 +1,62 @@
-# SQL Project: Lola’s African Store — February 2025 Sales Analysis
+# Lola's African Store: February 2025 Sales Analysis (SQL)
 
-## Overview
-This project analyzes sales data from Lola’s African Store, a previous employer where I gained firsthand experience with daily retail operations. Using transactional data from February 2025, the goal was to understand customer behavior, product performance, and store activity patterns. By examining which product categories sell the most, identifying the busiest days of the month, and determining which time blocks generate the highest traffic, this project demonstrates how SQL can turn raw data into actionable insights. These insights can support decisions related to staffing, inventory management, and promotional planning, helping a small business operate more efficiently.
+I used to work at Lola's African Store, a small family-run shop, so I saw the rushes, the slow hours, and the shelves that emptied too fast. For this project I took one month of the store's point-of-sale data and used SQL to answer the questions the owner actually cared about: **what sells, when people come in, and how to staff and stock for it.**
 
-## Tools Used
-- SQL
-- Excel (source data)
-- Database table: lolas_store
+## The data
+- **Source:** point-of-sale export for **February 2025** (Excel)
+- **Size:** **588 sales line items** across **23 open days**, about **$7,565 in net sales**
+- **Fields:** date, time, time block, category, item, quantity, price point, gross and net sales
 
-## Data Preparation
-- Imported the February 2025 Excel sheet into a SQL-friendly format
-- Standardized column names (date, Time Block, category)
-- Converted date strings into proper date formats
-- Checked for missing or inconsistent entries to ensure accuracy
+## Questions I answered
+1. Which product categories sell the most?
+2. Which days and time blocks are busiest?
+3. Which categories lead in each day and time block?
+4. What should the store change about staffing and inventory?
 
-## Target Analysis
-- Top-Selling Categories by Day and Time Block
-- Sales Distribution by Category
-- Peak Shopping Days
-- Peak Shopping Hours
+## Key findings
+| Finding | Number |
+|---|---|
+| **Grocery dominates** | **72%** of line items (425 of 588) and **66%** of net sales |
+| Next biggest categories | Beauty products (13% of items) and clothing (~10% of net sales) |
+| **Lunch rush** | **12–2 PM** is the busiest block: **27%** of all transactions and the most revenue (~$1,840) |
+| Second wave | **4–8 PM** brings another 40% of transactions, from the after-work crowd |
+| **Busiest days** | **Fridays** (~36 transactions/day) and **Saturdays** (~30/day). Wednesdays are slowest (~16/day) |
+| Top-selling items | Frozen foods, Lola's packed seasonings and spices, drinks |
 
-## Insights Gained
-- Certain categories perform better during specific time blocks
-- Customer traffic varies significantly by day
-- Time blocks show predictable peaks in activity
-- Product demand patterns align with peak shopping periods
+## What I recommended (and the store used)
+- **Staffing:** have the most coverage from **12–2 PM** and on **Fridays and Saturdays**, and lighter coverage mid-week mornings.
+- **Inventory:** restock **grocery staples, frozen foods, and drinks** before the Friday and Saturday rush so shelves aren't empty at peak.
+- **Promotions:** use slower **Wednesday** and **morning** hours for deals on beauty and clothing to spread traffic beyond grocery.
+
+The owner put the staffing and inventory recommendations in place, which improved purchasing decisions and cut down on inventory overflow.
+
+## How I did it
+1. **Cleaned the export in Excel:** standardized column names, converted date strings to real dates, grouped transaction times into 2-hour **time blocks**, and checked for missing or inconsistent entries.
+2. **Loaded it into SQLite** (`database/LolasDB`, table `lolas_store`).
+3. **Wrote the analysis in SQL** (`sql/Lola's Store Analysis.sql`): `GROUP BY` aggregations for category share, peak days, peak time blocks, and category × day × time block.
+
+```sql
+-- Peak shopping hours
+SELECT "Time Block", COUNT(*) AS total_visits
+FROM lolas_store
+GROUP BY "Time Block"
+ORDER BY total_visits DESC;
+```
 
 ## Visualizations
-- https://claude.ai/public/artifacts/e51a9d69-6e94-4598-97c6-ac50e829d66f
+Interactive charts: [view the dashboard](https://claude.ai/public/artifacts/e51a9d69-6e94-4598-97c6-ac50e829d66f)
 
-## Business Impact
-- Improved inventory management
-- Better staffing decisions
-- More targeted promotions
-- Stronger data-driven decision-making
+## Repo layout
+```
+data/      Lola's African Data.xlsx       raw + cleaned February 2025 export
+database/  LolasDB                         SQLite database
+sql/       Lola's Store Analysis.sql       the analysis queries
+```
 
-## Conclusion
-This SQL project transforms raw sales data into insights that support the operations of Lola’s African Store. By analyzing categories, days, and time blocks, the project demonstrates how data analytics can help small businesses make informed decisions.
+## Tools
+SQL (SQLite) · Excel
+
+## What I'd do next
+- Add a few more months of data to separate real patterns from one-month noise.
+- Track revenue per labor hour by time block to put a dollar value on the staffing changes.
+- Build a simple Power BI dashboard the owner can refresh each month.
